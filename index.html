@@ -135,5 +135,70 @@ fromHash();render();
 <!-- Cloudflare Web Analytics -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"82ed1acda69e498a999e9fca9bfa3e99"}'></script>
 <!-- End Cloudflare Web Analytics -->
+
+<!-- Becoming Her - App Analytics -->
+<script>
+(function () {
+  var pending = [];
+
+  function track(name, title) {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({
+        path: name,
+        title: title,
+        event: true,
+        no_session: true,
+        referrer: ''
+      });
+      return true;
+    }
+    return false;
+  }
+
+  function record(name, title) {
+    if (!track(name, title)) {
+      pending.push([name, title]);
+    }
+  }
+
+  window.addEventListener('appinstalled', function () {
+    record('app-installed', 'App installed');
+  });
+
+  var standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    navigator.standalone === true;
+
+  function onReady() {
+    pending.forEach(function (e) {
+      track(e[0], e[1]);
+    });
+    pending = [];
+
+    if (standalone) {
+      record('app-opened', 'App opened');
+
+      try {
+        if (!localStorage.getItem('bh_analytics_first_launch')) {
+          if (track('first-app-launch', 'First app launch')) {
+            localStorage.setItem('bh_analytics_first_launch', '1');
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  var script = document.createElement('script');
+  script.setAttribute('data-goatcounter',
+    'https://becoming-her.goatcounter.com/count');
+  script.setAttribute('data-goatcounter-settings',
+    '{"no_onload":true}');
+  script.async = true;
+  script.onload = onReady;
+  script.src = 'https://gc.zgo.at/count.js';
+  document.body.appendChild(script);
+})();
+</script>
+<!-- End App Analytics -->
 </body>
 </html>
